@@ -1,0 +1,17 @@
+resources:
+  jobs:
+    silver_data_transformation:
+      name: "[${var.environment}] Silver Transformation orchestration"
+      tasks:
+        - task_key: run_silver_dlt
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.silver_events_dlt.id}
+
+        - task_key: run_silver_tests
+          existing_cluster_id: ${var.cluster_id}
+          depends_on:
+            - task_key: run_silver_dlt
+          notebook_task: 
+            notebook_path: ../../tests/silver_test.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}

@@ -1,0 +1,36 @@
+name: "Databricks Deployment"
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: "Deploy to Databricks"
+    runs-on: ubuntu-latest
+
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Install Databricks CLI"
+        uses: databricks/setup-cli@main
+
+      - name: "Deploy to Development"
+        if: github.ref_name == 'dev'
+        run: |
+          databricks bundle validate -t dev
+          databricks bundle deploy -t dev
+
+      - name: "Deploy to Production"
+        if: github.ref_name == 'main'
+        run: |
+          databricks bundle validate -t prod
+          databricks bundle deploy -t prod

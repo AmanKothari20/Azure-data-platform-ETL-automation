@@ -1,0 +1,58 @@
+bundle:
+  name: "stretch_assignment"
+
+include:
+  - resources/*.yml
+  - src/jobs/*.yml
+
+variables:
+  catalog_name:
+    description: Unity Catalog - catalog name
+    default: ecommerce_analytics_dev
+  cluster_id:
+    description: Custom Compute Cluster created
+    default: 0420-062024-k2no4i3m
+  environment:
+    description: Deployment environment name
+    default: dev
+  bronze_path: 
+    description: External Location path for bronze tables
+    default: abfss://bronze@ststretchassignment.dfs.core.windows.net/dev
+  silver_path: 
+    description: External Location path for silver tables
+    default: abfss://silver@ststretchassignment.dfs.core.windows.net/dev
+  gold_path: 
+    description: External Location path for gold tables
+    default: abfss://gold@ststretchassignment.dfs.core.windows.net/dev
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    default: true
+    variables: 
+      catalog_name: ecommerce_analytics_dev
+      cluster_id: 0420-062024-k2no4i3m
+      environment: dev
+      bronze_path: abfss://bronze@ststretchassignment.dfs.core.windows.net/dev
+      silver_path: abfss://silver@ststretchassignment.dfs.core.windows.net/dev
+      gold_path: abfss://gold@ststretchassignment.dfs.core.windows.net/dev
+    workspace:
+      host: https://adb-7405607845695163.3.azuredatabricks.net/
+      root_path: /Users/${workspace.current_user.userName}/bundle/${bundle.name}/${bundle.target}
+
+  # The 'prod' target, used for production deployment.
+  prod:
+    mode: production
+    variables:
+      catalog_name: ecommerce_prod
+      cluster_id: 0420-062024-k2no4i3m
+      environment: prod
+      bronze_path: abfss://bronze@ststretchassignment.dfs.core.windows.net/prod
+      silver_path: abfss://silver@ststretchassignment.dfs.core.windows.net/prod
+      gold_path: abfss://gold@ststretchassignment.dfs.core.windows.net/prod
+    workspace:
+      host: https://adb-7405607845695163.3.azuredatabricks.net/
+      root_path:  /Workspace/Users/ak.amankothari18_gmail.com#ext#@akamankothari18gmail.onmicrosoft.com/bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 9b2390ca-89f0-4326-8baf-382539e8e43e

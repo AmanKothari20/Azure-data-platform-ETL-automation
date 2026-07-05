@@ -1,0 +1,6 @@
+variables:
+  catalog_name: ecommerce_prod
+  environment: dev
+  bronze_path: abfss://bronze@ststretchassignment.dfs.core.windows.net/prod
+  silver_path: abfss://silver@ststretchassignment.dfs.core.windows.net/prod
+  gold_path: abfss://gold@ststretchassignment.dfs.core.windows.net/prod

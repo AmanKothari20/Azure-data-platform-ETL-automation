@@ -1,0 +1,52 @@
+resources:
+  jobs:
+    ecommerce_master_workflow:
+      name: "[${var.environment}] Ecommerce Master Workflow"
+
+      tasks:
+        - task_key: run_schema_creation
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/00_schema_creation.ipynb
+            base_parameters:
+              catalog: ${var.catalog_name}
+              env: ${var.environment}
+              bronze_path: ${var.bronze_path}
+              silver_path: ${var.silver_path}
+              gold_path: ${var.gold_path}
+
+        - task_key: run_schema_creation
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/01_download_kaggle_data.ipynb
+            base_parameters:
+              catalog: ${var.catalog_name}
+              env: ${var.environment}
+
+        - task_key: run_bronze_orchestration
+          depends_on: 
+            - task_key: run_schema_creation
+          run_job_task:
+            job_id: ${resources.jobs.bronze_data_ingestion.id}
+
+        - task_key: run_silver_orchestration
+          depends_on: 
+            - task_key: run_bronze_orchestration
+          run_job_task:
+            job_id: ${resources.jobs.silver_data_transformation.id}
+
+        - task_key: run_gold_orchestration
+          depends_on: 
+            - task_key: run_silver_orchestration
+          run_job_task:
+            job_id: ${resources.jobs.gold_model_transformation.id}
+
+        - task_key: run_rls_cls_masking
+          depends_on: 
+            - task_key: run_gold_orchestration
+          existing_cluster_id: ${var.cluster_id}
+          notebook_task:
+            notebook_path: ../src/notebooks/02_RLS_CLS_masking.ipynb
+            base_parameters:
+              catalog: ${var.catalog_name}
+              env: ${var.environment}

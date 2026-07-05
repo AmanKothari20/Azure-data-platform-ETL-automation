@@ -1,0 +1,30 @@
+variables:
+  catalog:
+    default: ecommerce_analytics_dev
+  env:
+    default: dev
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog: ecommerce_analytics_dev
+      env: dev
+  
+  prod:
+    mode: production
+    variables:
+      catalog: ecommerce_analytics_prod
+      env: prod
+
+resources:
+  pipelines:
+    gold_transformations_dlt:
+      name: ecommerce-streaming-gold-pipeline-${var.env}
+      catalog: ${var.catalog}
+      target: gold
+      libraries:
+        - file:
+           path: ../src/dlt_pipelines/gold_transformed_events.py
+      serverless: true

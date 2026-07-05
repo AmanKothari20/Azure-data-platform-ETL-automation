@@ -1,0 +1,17 @@
+resources:
+  jobs:
+    gold_model_transformation:
+      name: "[${var.environment}] Gold Schema orchestration"
+      tasks:
+        - task_key: run_gold_dlt
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.gold_transformations_dlt.id}
+
+        - task_key: run_gold_tests
+          existing_cluster_id: ${var.cluster_id}
+          depends_on:
+            - task_key: run_gold_dlt
+          notebook_task: 
+            notebook_path: ../../tests/gold_test.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}

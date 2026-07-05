@@ -1,0 +1,17 @@
+resources:
+  jobs:
+    bronze_data_ingestion:
+      name: "[${var.environment}] Bronze ingestion orchestration"
+      tasks:
+        - task_key: run_bronze_dlt
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.bronze_streaming_dlt.id}
+
+        - task_key: run_bronze_tests
+          existing_cluster_id: ${var.cluster_id}
+          depends_on:
+            - task_key: run_bronze_dlt
+          notebook_task: 
+            notebook_path: ../../tests/bronze_test.ipynb
+            base_parameters:
+              catalog_name: ${var.catalog_name}
